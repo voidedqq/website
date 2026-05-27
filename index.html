@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>voidedq</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --accent:       #7b6cff;
+      --accent-soft:  #a898ff;
+      --glow:         rgba(123, 108, 255, 0.45);
+      --glass-bg:     rgba(12, 10, 28, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-primary: #f0eeff;
+      --text-muted:   #9993cc;
+      --radius-card:  24px;
+      --radius-btn:   14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    .bg {
+      --bg-url: url('assets/bg.png');
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: var(--bg-url) center / cover no-repeat;
+    }
+
+    .bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        160deg,
+        rgba(5, 3, 20, 0.82) 0%,
+        rgba(18, 10, 50, 0.78) 50%,
+        rgba(5, 3, 20, 0.88) 100%
+      );
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 40px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      box-shadow:
+        0 0 0 1px rgba(123, 108, 255, 0.12),
+        0 8px 40px rgba(0, 0, 0, 0.55),
+        0 0 80px rgba(123, 108, 255, 0.08);
+      position: relative;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .avatar-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--accent) 0deg,
+        var(--accent-soft) 120deg,
+        transparent 180deg,
+        var(--accent) 360deg
+      );
+      animation: spin 6s linear infinite;
+      opacity: 0.75;
+    }
+
+    .avatar-wrap::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      filter: blur(10px);
+      animation: pulse-glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse-glow {
+      from { opacity: 0.5; transform: scale(0.95); }
+      to   { opacity: 1;   transform: scale(1.05); }
+    }
+
+    .avatar {
+      position: relative;
+      z-index: 1;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      display: block;
+      background: #1a1530;
+    }
+
+    .username {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.75rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-soft) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      line-height: 1.1;
+    }
+
+    .bio {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 300px;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    .socials {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .social-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition:
+        background   0.25s ease,
+        border-color 0.25s ease,
+        color        0.25s ease,
+        transform    0.2s ease,
+        box-shadow   0.25s ease;
+    }
+
+    .social-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .social-btn:hover {
+      background: rgba(123, 108, 255, 0.18);
+      border-color: rgba(123, 108, 255, 0.45);
+      color: var(--accent-soft);
+      transform: translateY(-3px) scale(1.08);
+      box-shadow: 0 6px 20px var(--glow);
+    }
+
+    .links {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      transition:
+        background   0.25s ease,
+        border-color 0.25s ease,
+        transform    0.2s ease,
+        box-shadow   0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .link-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(123, 108, 255, 0.06), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .link-btn:hover::before {
+      transform: translateX(100%);
+    }
+
+    .link-btn:hover {
+      background: rgba(123, 108, 255, 0.14);
+      border-color: rgba(123, 108, 255, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(123, 108, 255, 0.2);
+    }
+
+    .link-btn-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(123, 108, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .link-btn-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--accent-soft);
+    }
+
+    .link-btn-label {
+      flex: 1;
+      text-align: left;
+      padding: 0 12px;
+    }
+
+    .link-btn-arrow {
+      color: var(--text-muted);
+      font-size: 1rem;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .link-btn:hover .link-btn-arrow {
+      transform: translateX(3px);
+      color: var(--accent-soft);
+    }
+
+    .roblox-icon {
+      width: 14px;
+      height: 14px;
+      background: var(--text-muted);
+      transform: rotate(-15deg);
+      border-radius: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .roblox-hole {
+      width: 4px;
+      height: 4px;
+      background: var(--glass-bg);
+      border-radius: 0.5px;
+      transition: background 0.25s ease;
+    }
+
+    .social-btn:hover .roblox-icon {
+      background: var(--accent-soft);
+    }
+
+    .social-btn:hover .roblox-hole {
+      background: rgba(12, 10, 28, 0.85);
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.2);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 32px 20px 24px; }
+      .username { font-size: 1.5rem; }
+    }
+
+    .card-view {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: scale(0.96);
+      transition:
+        opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card-view.active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .about-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-align: left;
+      margin-bottom: 28px;
+    }
+
+    .about-section {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding-bottom: 16px;
+    }
+
+    .about-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .about-section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent-soft);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .about-text {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ---- Music Button ---- */
+    .music-btn {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+      padding: 0;
+    }
+
+    .music-btn:hover {
+      background: rgba(123, 108, 255, 0.14);
+      border-color: rgba(123, 108, 255, 0.4);
+      transform: scale(1.06);
+    }
+
+    .music-bar {
+      width: 2.5px;
+      height: 12px;
+      background: var(--text-muted);
+      border-radius: 1px;
+      transform-origin: bottom;
+      display: inline-block;
+    }
+
+    /* Playing: bars animate */
+    .music-btn.playing .music-bar {
+      background: var(--accent-soft);
+      animation: bounce 0.8s ease-in-out infinite alternate;
+      animation-play-state: running;
+    }
+
+    /* Paused: bars frozen in place (same animation, just paused) */
+    .music-btn.paused .music-bar {
+      background: var(--accent-soft);
+      animation: bounce 0.8s ease-in-out infinite alternate;
+      animation-play-state: paused;
+    }
+
+    .music-btn.playing .bar-1,
+    .music-btn.paused .bar-1 { animation-delay: 0.1s; }
+    .music-btn.playing .bar-2,
+    .music-btn.paused .bar-2 { animation-delay: 0.3s; }
+    .music-btn.playing .bar-3,
+    .music-btn.paused .bar-3 { animation-delay: 0.0s; }
+    .music-btn.playing .bar-4,
+    .music-btn.paused .bar-4 { animation-delay: 0.2s; }
+
+    @keyframes bounce {
+      0%   { transform: scaleY(0.3); }
+      100% { transform: scaleY(1.3); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <canvas id="particles"></canvas>
+
+  <main class="page">
+    <div class="card">
+
+      <button id="music-toggle" class="music-btn" aria-label="Toggle background music">
+        <span class="music-bar bar-1"></span>
+        <span class="music-bar bar-2"></span>
+        <span class="music-bar bar-3"></span>
+        <span class="music-bar bar-4"></span>
+      </button>
+      <audio id="bg-music" loop src="assets/penthouse.mp3"></audio>
+
+      <!-- VIEW 1: PROFILE HOME -->
+      <div class="card-view active" id="view-profile" style="display: flex; opacity: 1; transform: scale(1);">
+        <div class="avatar-wrap">
+          <img
+            class="avatar"
+            src="assets/avatar.png"
+            alt="voidedq avatar"
+            onerror="this.style.background='linear-gradient(135deg,#2a1f6e,#0d0b1f)'"
+          />
+        </div>
+
+        <h1 class="username">voidedq</h1>
+        <p class="bio">hi</p>
+
+        <div class="socials">
+
+          <!-- Discord -->
+          <a class="social-btn" href="https://discord.com/users/YOURID" target="_blank" rel="noopener" title="Discord">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+          </a>
+
+          <!-- Roblox -->
+          <a class="social-btn" href="https://www.roblox.com/users/3483148435/profile" target="_blank" rel="noopener" title="Roblox">
+            <div class="roblox-icon">
+              <div class="roblox-hole"></div>
+            </div>
+          </a>
+
+          <!-- Steam -->
+          <a class="social-btn" href="https://steamcommunity.com/id/voidedq/" target="_blank" rel="noopener" title="Steam">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.718L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.497 1.009 2.455-.397.957-1.497 1.41-2.455 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
+            </svg>
+          </a>
+
+          <!-- GitHub -->
+          <a class="social-btn" href="https://github.com/voidedqq" target="_blank" rel="noopener" title="GitHub">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+            </svg>
+          </a>
+
+        </div>
+
+        <div class="links">
+
+          <a class="link-btn" id="about-btn" href="javascript:void(0)">
+            <span class="link-btn-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+            </span>
+            <span class="link-btn-label">About Me</span>
+            <span class="link-btn-arrow">→</span>
+          </a>
+
+          <a class="link-btn" href="https://github.com/voidedqq/voidaesp/releases/tag/v0.3.5" target="_blank" rel="noopener">
+            <span class="link-btn-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7l-9-5z"/></svg>
+            </span>
+            <span class="link-btn-label">VoidAESP</span>
+            <span class="link-btn-arrow">→</span>
+          </a>
+
+          <a class="link-btn" href="" target="_blank" rel="noopener">
+            <span class="link-btn-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 3H4a2 2 0 00-2 2v11a2 2 0 002 2h7v2H8v2h8v-2h-3v-2h7a2 2 0 002-2V5a2 2 0 00-2-2zm0 13H4V5h16v11z"/></svg>
+            </span>
+            <span class="link-btn-label">soon....</span>
+            <span class="link-btn-arrow">→</span>
+          </a>
+
+        </div>
+      </div><!-- /view-profile -->
+
+      <!-- VIEW 2: ABOUT ME -->
+      <div class="card-view" id="view-about">
+        <h2 class="username" style="margin-bottom: 24px;">About Me</h2>
+
+        <div class="about-content">
+          <div class="about-section">
+            <h3 class="about-section-title">Who I Am</h3>
+            <p class="about-text">
+              tech focused developer messing with plugins, systems and random ideas until they actually become something.
+            </p>
+          </div>
+          <div class="about-section">
+            <h3 class="about-section-title">What I do</h3>
+            <p class="about-text">
+              mainly into coding, server development, linux and building projects that are clean, useful and lowkey different from the usual copy paste stuff.
+            </p>
+          </div>
+        </div>
+
+        <a class="link-btn" id="back-btn" href="javascript:void(0)" style="width: 100%; justify-content: center; background: rgba(255, 255, 255, 0.02);">
+          <span class="link-btn-label" style="text-align: center; padding: 0;">Back to Profile</span>
+        </a>
+      </div>
+
+    </div><!-- /card -->
+
+    <p class="footer">voidedq &nbsp;·&nbsp; 2025</p>
+  </main>
+
+  <script>
+    const CONFIG = {
+      particleDensity: 0.0001,
+      minCount: 50,
+      maxCount: 160,
+      reactionRadius: 150,
+      springStrength: 0.025,
+      damping: 0.93,
+      repulsionStrength: 1.5,
+      vortexStrength: 1.0,
+      parallaxStrength: 0.012
+    };
+
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+
+    let W = 0, H = 0;
+    let particles = [];
+    let mouse = { x: 0, y: 0, active: false, targetActive: false };
+
+    function updateMouse(x, y) {
+      mouse.x = x;
+      mouse.y = y;
+      mouse.active = true;
+      mouse.targetActive = true;
+    }
+
+    window.addEventListener('mousemove', e => updateMouse(e.clientX, e.clientY));
+    window.addEventListener('mouseleave', () => { mouse.active = false; mouse.targetActive = false; });
+    window.addEventListener('touchstart', e => { if (e.touches.length > 0) updateMouse(e.touches[0].clientX, e.touches[0].clientY); });
+    window.addEventListener('touchmove', e => { if (e.touches.length > 0) updateMouse(e.touches[0].clientX, e.touches[0].clientY); });
+    window.addEventListener('touchend', () => { mouse.active = false; mouse.targetActive = false; });
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      const area = W * H;
+      let count = Math.floor(area * CONFIG.particleDensity);
+      count = Math.max(CONFIG.minCount, Math.min(count, CONFIG.maxCount));
+      initParticles(count);
+    }
+
+    class Particle {
+      constructor(isBokeh = false) {
+        this.isBokeh = isBokeh;
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.baseX = Math.random() * W;
+        this.baseY = Math.random() * H;
+        this.x = initial ? this.baseX : (Math.random() < 0.5 ? -20 : W + 20);
+        this.y = initial ? this.baseY : (Math.random() < 0.5 ? -20 : H + 20);
+        this.vx = 0;
+        this.vy = 0;
+        this.z = Math.random() * 1.7 + 0.5;
+
+        if (this.isBokeh) {
+          this.z = Math.random() * 0.4 + 0.2;
+          this.size = Math.random() * 15 + 8;
+          this.opacity = Math.random() * 0.03 + 0.01;
+          this.orbitRadius = Math.random() * 80 + 40;
+          this.orbitSpeed = (Math.random() * 0.001 + 0.0005) * (Math.random() < 0.5 ? 1 : -1);
+        } else {
+          this.size = (Math.random() * 1.5 + 0.8) * this.z;
+          this.opacity = (Math.random() * 0.35 + 0.15) * (this.z / 2);
+          this.orbitRadius = Math.random() * 35 + 15;
+          this.orbitSpeed = (Math.random() * 0.006 + 0.002) * (Math.random() < 0.5 ? 1 : -1);
+        }
+
+        this.angle = Math.random() * Math.PI * 2;
+        this.hue = 255 + Math.random() * 35;
+      }
+
+      update() {
+        this.angle += this.orbitSpeed;
+        this.baseX += Math.sin(this.angle * 0.05) * 0.05 * this.z;
+        this.baseY += Math.cos(this.angle * 0.05) * 0.05 * this.z;
+
+        const targetX = this.baseX + Math.sin(this.angle) * this.orbitRadius;
+        const targetY = this.baseY + Math.cos(this.angle) * this.orbitRadius;
+
+        let mouseForceX = 0;
+        let mouseForceY = 0;
+
+        if (mouse.active) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < CONFIG.reactionRadius) {
+            const force = (CONFIG.reactionRadius - dist) / CONFIG.reactionRadius;
+            const repulseX = -(dx / dist) * force * CONFIG.repulsionStrength * this.z;
+            const repulseY = -(dy / dist) * force * CONFIG.repulsionStrength * this.z;
+            const vortexX  = -(dy / dist) * force * CONFIG.vortexStrength * this.z;
+            const vortexY  =  (dx / dist) * force * CONFIG.vortexStrength * this.z;
+            mouseForceX = repulseX + vortexX;
+            mouseForceY = repulseY + vortexY;
+          }
+        }
+
+        this.vx += (targetX - this.x) * CONFIG.springStrength * (this.z / 2) + mouseForceX;
+        this.vy += (targetY - this.y) * CONFIG.springStrength * (this.z / 2) + mouseForceY;
+        this.vx *= CONFIG.damping;
+        this.vy *= CONFIG.damping;
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const pad = 120;
+        if (this.x < -pad || this.x > W + pad || this.y < -pad || this.y > H + pad) {
+          this.reset(false);
+        }
+
+        const screenCenterX = W / 2;
+        const screenCenterY = H / 2;
+        const refX = mouse.active ? mouse.x : screenCenterX;
+        const refY = mouse.active ? mouse.y : screenCenterY;
+        this.renderX = this.x + (refX - screenCenterX) * CONFIG.parallaxStrength * (this.z - 1.0);
+        this.renderY = this.y + (refY - screenCenterY) * CONFIG.parallaxStrength * (this.z - 1.0);
+      }
+
+      draw() {
+        if (this.isBokeh) {
+          ctx.beginPath();
+          ctx.arc(this.renderX, this.renderY, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${this.opacity})`;
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(this.renderX, this.renderY, this.size * 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.hue}, 90%, 70%, ${this.opacity * 0.16})`;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(this.renderX, this.renderY, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.hue}, 90%, 82%, ${this.opacity})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    function initParticles(count) {
+      particles = [];
+      const bokehCount = Math.max(3, Math.floor(count * 0.12));
+      for (let i = 0; i < bokehCount; i++) particles.push(new Particle(true));
+      for (let i = 0; i < count - bokehCount; i++) particles.push(new Particle(false));
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, W, H);
+      if (!mouse.targetActive) {
+        mouse.x += (W / 2 - mouse.x) * 0.01;
+        mouse.y += (H / 2 - mouse.y) * 0.01;
+      }
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    frame();
+
+    // Card view navigation
+    const aboutBtn = document.getElementById('about-btn');
+    const backBtn  = document.getElementById('back-btn');
+
+    function switchView(fromId, toId) {
+      const fromView = document.getElementById(fromId);
+      const toView   = document.getElementById(toId);
+      fromView.style.opacity = '0';
+      fromView.style.transform = 'scale(0.96)';
+      setTimeout(() => {
+        fromView.classList.remove('active');
+        fromView.style.display = 'none';
+        toView.style.display = 'flex';
+        toView.offsetHeight;
+        toView.classList.add('active');
+        toView.style.opacity = '1';
+        toView.style.transform = 'scale(1)';
+      }, 300);
+    }
+
+    aboutBtn.addEventListener('click', e => { e.preventDefault(); switchView('view-profile', 'view-about'); });
+    backBtn.addEventListener('click',  e => { e.preventDefault(); switchView('view-about', 'view-profile'); });
+
+    // Music Controls
+    const musicBtn = document.getElementById('music-toggle');
+    const bgMusic  = document.getElementById('bg-music');
+
+    // Attempt autoplay immediately on page load
+    bgMusic.play().then(() => {
+      musicBtn.classList.add('playing');
+    }).catch(() => {
+      // Autoplay blocked by browser — wait for first user interaction
+      document.addEventListener('click', function tryPlay(e) {
+        if (musicBtn.contains(e.target)) return; // let the button handler deal with it
+        bgMusic.play().then(() => {
+          musicBtn.classList.add('playing');
+        }).catch(() => {});
+        document.removeEventListener('click', tryPlay);
+      });
+    });
+
+    musicBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicBtn.classList.remove('paused');
+          musicBtn.classList.add('playing');
+        });
+      } else {
+        bgMusic.pause();
+        musicBtn.classList.remove('playing');
+        musicBtn.classList.add('paused');
+      }
+    });
+  </script>
+
+</body>
+</html>
